@@ -4,8 +4,7 @@ import { useAuth } from '../../context/AuthContext';
 import { AlertTriangle, ArrowRight, BrainCircuit, CheckCircle2, LoaderCircle, ShieldCheck } from 'lucide-react';
 import { GoogleIcon } from '../common/GoogleIcon';
 import { getErrorMessage } from '../../types';
-import { useColdStartNotice } from '../../hooks/useColdStartNotice';
-import { ColdStartStatusLine } from '../common/SkeletonUI';
+import { useGoogleSignInStatus } from '../../hooks/useGoogleSignInStatus';
 
 export const Hero = () => {
   const { user, isAuthenticated, loginWithGoogle, loginWithDemo, googleSigningIn, googleAuthError } = useAuth();
@@ -13,7 +12,7 @@ export const Hero = () => {
   const [demoLoading, setDemoLoading] = useState(false);
   const [demoError, setDemoError] = useState<string | null>(null);
   const isSubmitting = googleSigningIn || demoLoading;
-  const showWakeMessage = useColdStartNotice(isSubmitting);
+  const { buttonText, showConnectingMessage, showWakeMessage } = useGoogleSignInStatus(googleSigningIn);
 
   const handleTryDemo = async (): Promise<void> => {
     if (isSubmitting) return;
@@ -66,7 +65,7 @@ export const Hero = () => {
                   className="w-full sm:w-auto flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium px-6 py-2.5 rounded-md transition-colors disabled:cursor-not-allowed disabled:opacity-70 cursor-pointer"
                 >
                   {googleSigningIn ? <LoaderCircle className="w-4 h-4 animate-spin motion-reduce:animate-none" /> : <GoogleIcon />}
-                  {googleSigningIn ? 'Signing in...' : 'Connect with Google'}
+                  {buttonText}
                 </button>
                 <button
                   type="button"
@@ -86,16 +85,29 @@ export const Hero = () => {
               See how it works
             </a>
           </div>
-          <div className="mb-3 flex min-h-5 items-center justify-center">
-            {activeError ? (
-              <p role="alert" className="flex items-center justify-center gap-1.5 text-xs text-red-300">
-                <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
-                {activeError}
-              </p>
-            ) : (
-              <ColdStartStatusLine visible={showWakeMessage} />
-            )}
-          </div>
+           <div className="mb-3 flex min-h-5 items-center justify-center">
+             {activeError ? (
+               <p role="alert" className="flex items-center justify-center gap-1.5 text-xs text-red-300">
+                 <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
+                 {activeError}
+               </p>
+             ) : (
+               <>
+                 {showConnectingMessage && (
+                   <p role="status" className="flex items-center justify-center gap-1.5 text-xs text-amber-300 animate-pulse motion-reduce:animate-none">
+                     <LoaderCircle className="w-3.5 h-3.5 shrink-0" />
+                     Connecting to server...
+                   </p>
+                 )}
+                 {showWakeMessage && (
+                   <p role="status" className="flex items-center justify-center gap-1.5 text-xs text-amber-300 animate-pulse motion-reduce:animate-none">
+                     <LoaderCircle className="w-3.5 h-3.5 shrink-0" />
+                     Waking up the server, this can take a moment...
+                   </p>
+                 )}
+               </>
+             )}
+           </div>
 
           {/* Trust row */}
           <div className="flex flex-wrap items-center justify-center gap-5 text-xs text-slate-500">

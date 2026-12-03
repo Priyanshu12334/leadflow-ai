@@ -3,13 +3,12 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { AlertTriangle, ArrowRight, LoaderCircle } from 'lucide-react';
 import { GoogleIcon } from '../common/GoogleIcon';
-import { useColdStartNotice } from '../../hooks/useColdStartNotice';
-import { ColdStartStatusLine } from '../common/SkeletonUI';
+import { useGoogleSignInStatus } from '../../hooks/useGoogleSignInStatus';
 
 export const CtaSection = () => {
   const { isAuthenticated, loginWithGoogle, googleSigningIn, googleAuthError } = useAuth();
   const navigate = useNavigate();
-  const showWakeMessage = useColdStartNotice(googleSigningIn);
+  const { buttonText, showConnectingMessage, showWakeMessage } = useGoogleSignInStatus(googleSigningIn);
 
   return (
     <section className="py-16 bg-[#13151f] border-b border-[#2a2d3a]">
@@ -38,7 +37,7 @@ export const CtaSection = () => {
               className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium px-6 py-2.5 rounded-md transition-colors disabled:cursor-not-allowed disabled:opacity-70 cursor-pointer"
             >
               {googleSigningIn ? <LoaderCircle className="w-4 h-4 animate-spin motion-reduce:animate-none" /> : <GoogleIcon />}
-              {googleSigningIn ? 'Signing in...' : 'Connect with Google'}
+              {buttonText}
             </button>
           )}
         </div>
@@ -49,7 +48,20 @@ export const CtaSection = () => {
               {googleAuthError}
             </p>
           ) : (
-            <ColdStartStatusLine visible={showWakeMessage} />
+            <>
+              {showConnectingMessage && (
+                <p role="status" className="flex items-center justify-center gap-1.5 text-xs text-amber-300 animate-pulse motion-reduce:animate-none">
+                  <LoaderCircle className="w-3.5 h-3.5 shrink-0" />
+                  Connecting to server...
+                </p>
+              )}
+              {showWakeMessage && (
+                <p role="status" className="flex items-center justify-center gap-1.5 text-xs text-amber-300 animate-pulse motion-reduce:animate-none">
+                  <LoaderCircle className="w-3.5 h-3.5 shrink-0" />
+                  Waking up the server, this can take a moment...
+                </p>
+              )}
+            </>
           )}
         </div>
 
