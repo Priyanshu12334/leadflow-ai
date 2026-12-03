@@ -4,8 +4,7 @@ import { useAuth } from '../../context/AuthContext';
 import { AlertTriangle, ArrowRight, BrainCircuit, CheckCircle2, LoaderCircle, ShieldCheck } from 'lucide-react';
 import { GoogleIcon } from '../common/GoogleIcon';
 import { getErrorMessage } from '../../types';
-import { useGoogleSignInOverlay } from '../../hooks/useGoogleSignInOverlay';
-import { GoogleSignInOverlay } from '../common/GoogleSignInOverlay';
+import { useGoogleSignInWait } from '../../hooks/useGoogleSignInWait';
 
 export const Hero = () => {
   const { user, isAuthenticated, loginWithGoogle, loginWithDemo, googleSigningIn, googleAuthError } = useAuth();
@@ -13,7 +12,7 @@ export const Hero = () => {
   const [demoLoading, setDemoLoading] = useState(false);
   const [demoError, setDemoError] = useState<string | null>(null);
   const isSubmitting = googleSigningIn || demoLoading;
-  const { showOverlay, waitStage, message, cancel } = useGoogleSignInOverlay(googleSigningIn);
+  const { waitStage, message, showMessage, reset } = useGoogleSignInWait(googleSigningIn);
 
   const handleTryDemo = async (): Promise<void> => {
     if (isSubmitting) return;
@@ -70,7 +69,11 @@ export const Hero = () => {
                   disabled={isSubmitting}
                   className="w-full sm:w-auto flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium px-6 py-2.5 rounded-md transition-colors disabled:cursor-not-allowed disabled:opacity-70 cursor-pointer"
                 >
-                  {googleSigningIn ? <LoaderCircle className="w-4 h-4 animate-spin motion-reduce:animate-none" /> : <GoogleIcon />}
+                  {googleSigningIn ? (
+                    <LoaderCircle className="h-4 w-4 rounded-full border-2 border-white/30 border-t-white animate-spin motion-reduce:animate-none" />
+                  ) : (
+                    <GoogleIcon />
+                  )}
                   {googleSigningIn ? 'Signing in...' : 'Connect with Google'}
                 </button>
                 <button
@@ -97,7 +100,18 @@ export const Hero = () => {
                   <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
                   {activeError}
                 </p>
-              ) : null}
+              ) : (
+                showMessage && (
+                  <p
+                    role="status"
+                    aria-live="polite"
+                    className="text-sm text-slate-400 text-center transition-opacity duration-300 motion-reduce:transition-none"
+                    style={{ minHeight: '1.25rem' }}
+                  >
+                    {message}
+                  </p>
+                )
+              )}
             </div>
 
            {/* Trust row */}
@@ -114,16 +128,10 @@ export const Hero = () => {
                <BrainCircuit className="w-3.5 h-3.5 text-amber-400" />
                AI-Powered Follow-ups
              </span>
-            </div>
-          </div>
-        </div>
-      </section>
-      <GoogleSignInOverlay
-        isOpen={showOverlay}
-        message={message}
-        onCancel={cancel}
-        waitStage={waitStage}
-      />
-    </>
-  );
+             </div>
+           </div>
+         </div>
+       </section>
+     </>
+   );
 };

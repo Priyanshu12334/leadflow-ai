@@ -8,13 +8,19 @@ interface GoogleSignInOverlayState {
   message: string;
 }
 
+const MESSAGES: Record<WaitStage, string> = {
+  0: 'Signing in...',
+  1: 'Connecting to server...',
+  2: 'Waking up the server, this can take a moment...',
+};
+
 export function useGoogleSignInOverlay(isSigningIn: boolean): GoogleSignInOverlayState & {
   cancel: () => void;
 } {
   const [state, setState] = useState<GoogleSignInOverlayState>({
     showOverlay: false,
     waitStage: 0,
-    message: 'Signing in...',
+    message: MESSAGES[0],
   });
 
   const timersRef = useRef<{
@@ -28,12 +34,7 @@ export function useGoogleSignInOverlay(isSigningIn: boolean): GoogleSignInOverla
   });
 
   const abortControllerRef = useRef<AbortController | null>(null);
-
-  const messages: Record<WaitStage, string> = {
-    0: 'Signing in...',
-    1: 'Connecting to server...',
-    2: 'Waking up the server, this can take a moment...',
-  };
+  const isRunningRef = useRef(false);
 
   const clearAllTimers = useCallback(() => {
     if (timersRef.current.overlayTimer) {
@@ -52,15 +53,21 @@ export function useGoogleSignInOverlay(isSigningIn: boolean): GoogleSignInOverla
 
   const reset = useCallback(() => {
     clearAllTimers();
-    setState({
-      showOverlay: false,
-      waitStage: 0,
-      message: messages[0],
+    setState((prev) => {
+      if (prev.showOverlay === false && prev.waitStage === 0 && prev.message === MESSAGES[0]) {
+        return prev;
+      }
+      return {
+        showOverlay: false,
+        waitStage: 0,
+        message: MESSAGES[0],
+      };
     });
     if (abortControllerRef.current) {
       abortControllerRef.current.abort();
       abortControllerRef.current = null;
     }
+    isRunningRef.current = false;
   }, [clearAllTimers]);
 
   const cancel = useCallback(() => {
@@ -73,38 +80,39 @@ export function useGoogleSignInOverlay(isSigningIn: boolean): GoogleSignInOverla
       return;
     }
 
+    if (isRunningRef.current) return;
+    isRunningRef.current = true;
+
     abortControllerRef.current = new AbortController();
 
-    setState({
-      showOverlay: false,
-      waitStage: 0,
-      message: messages[0],
+    setState((prev) => {
+      if (prev.showOverlay === false && prev.waitStage === 0 && prev.message === MESSAGES[0]) {
+        return prev;
+      }
+      return {
+        showOverlay: false,
+        waitStage: 0,
+        message: MESSAGES[0],
+      };
     });
 
     timersRef.current.overlayTimer = setTimeout(() => {
-      setState((prev) => ({ ...prev, showOverlay: true }));
+      setState((prev) => (prev.showOverlay ? prev : { ...prev, showOverlay: true }));
     }, 400);
 
     timersRef.current.stage3sTimer = setTimeout(() => {
-      setState((prev) => ({
-        ...prev,
-        waitStage: 1,
-        message: messages[1],
-      }));
+      setState((prev) => (prev.waitStage === 1 ? prev : { ...prev, waitStage: 1, message: MESSAGES[1] }));
     }, 3000);
 
     timersRef.current.stage8sTimer = setTimeout(() => {
-      setState((prev) => ({
-        ...prev,
-        waitStage: 2,
-        message: messages[2],
-      }));
+      setState((prev) => (prev.waitStage === 2 ? prev : { ...prev, waitStage: 2, message: MESSAGES[2] }));
     }, 8000);
 
     return () => {
       clearAllTimers();
+      isRunningRef.current = false;
     };
-  }, [isSigningIn, clearAllTimers, messages]);
+  }, [isSigningIn, clearAllTimers, reset]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -134,7 +142,7 @@ export function useGoogleSignInOverlay(isSigningIn: boolean): GoogleSignInOverla
       window.removeEventListener('pageshow', handlePageShow);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
-  }, [isSigningIn, state.showOverlay, cancel]);
+  }, [isSigningIn, cancel, state.showOverlay]);
 
   return {
     ...state,

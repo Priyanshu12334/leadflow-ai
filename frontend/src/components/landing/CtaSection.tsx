@@ -3,13 +3,12 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { AlertTriangle, ArrowRight, LoaderCircle } from 'lucide-react';
 import { GoogleIcon } from '../common/GoogleIcon';
-import { useGoogleSignInOverlay } from '../../hooks/useGoogleSignInOverlay';
-import { GoogleSignInOverlay } from '../common/GoogleSignInOverlay';
+import { useGoogleSignInWait } from '../../hooks/useGoogleSignInWait';
 
 export const CtaSection = () => {
   const { isAuthenticated, loginWithGoogle, googleSigningIn, googleAuthError } = useAuth();
   const navigate = useNavigate();
-  const { showOverlay, waitStage, message, cancel } = useGoogleSignInOverlay(googleSigningIn);
+  const { waitStage, message, showMessage, reset } = useGoogleSignInWait(googleSigningIn);
 
   const handleLoginWithGoogle = () => {
     void loginWithGoogle();
@@ -42,7 +41,11 @@ export const CtaSection = () => {
                 disabled={googleSigningIn}
                 className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium px-6 py-2.5 rounded-md transition-colors disabled:cursor-not-allowed disabled:opacity-70 cursor-pointer"
               >
-                {googleSigningIn ? <LoaderCircle className="w-4 h-4 animate-spin motion-reduce:animate-none" /> : <GoogleIcon />}
+                {googleSigningIn ? (
+                  <LoaderCircle className="h-4 w-4 rounded-full border-2 border-white/30 border-t-white animate-spin motion-reduce:animate-none" />
+                ) : (
+                  <GoogleIcon />
+                )}
                 {googleSigningIn ? 'Signing in...' : 'Connect with Google'}
               </button>
             )}
@@ -53,7 +56,18 @@ export const CtaSection = () => {
                 <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
                 {googleAuthError}
               </p>
-            ) : null}
+            ) : (
+              showMessage && (
+                <p
+                  role="status"
+                  aria-live="polite"
+                  className="text-sm text-slate-400 text-center transition-opacity duration-300 motion-reduce:transition-none"
+                  style={{ minHeight: '1.25rem' }}
+                >
+                  {message}
+                </p>
+              )
+            )}
           </div>
 
           <p className="flex items-center font-semibold justify-center text-sm text-slate-600">
@@ -61,12 +75,6 @@ export const CtaSection = () => {
           </p>
         </div>
       </section>
-      <GoogleSignInOverlay
-        isOpen={showOverlay}
-        message={message}
-        onCancel={cancel}
-        waitStage={waitStage}
-      />
     </>
   );
 }

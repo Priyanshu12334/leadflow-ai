@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { userApi } from '../api/userApi';
-import { authApi, waitForServerAwake } from '../api/authApi';
+import { authApi, waitForServerAwake, BACKEND_URL } from '../api/authApi';
 import type { PropsWithChildren } from 'react';
 import type { User } from '../types';
 import { getErrorMessage, isApiError } from '../types';
@@ -178,8 +178,16 @@ export const AuthProvider = ({ children }: PropsWithChildren) => {
     setGoogleAuthError(null);
     setGoogleSigningIn(true);
     try {
-      await waitForServerAwake(signal);
-      // Start idle reset timer after wake-up request is sent (actual pending request)
+      const abortController = new AbortController();
+      if (signal) {
+        signal.addEventListener('abort', () => abortController.abort());
+      }
+      await fetch(`${BACKEND_URL}/api/health`, {
+        method: 'GET',
+        signal: abortController.signal,
+      }).catch(() => {
+        // Ignore health check errors, proceed to OAuth anyway
+      });
       if (mountedRef.current && !idleResetTimerRef.current) {
         idleResetTimerRef.current = setTimeout(() => {
           if (mountedRef.current && googleSigningIn) {

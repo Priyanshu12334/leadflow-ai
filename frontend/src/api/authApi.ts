@@ -6,7 +6,7 @@ import type { UserResponse } from '../types';
 // If a relative /api/auth/google path is used, the Vite proxy intercepts it,
 // follows the Google redirect server-side, and the browser ends up on /api/users/me
 // instead of http://localhost:5173/dashboard.
-const BACKEND_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+export const BACKEND_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
 let serverAwake = false;
 let healthCheckPromise: Promise<void> | null = null;
