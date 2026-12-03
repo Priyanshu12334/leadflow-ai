@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import { Sparkles, RefreshCw, Mail, Check, Copy, ArrowRight } from 'lucide-react';
+import { Sparkles, RefreshCw, Mail, Check, Copy, ArrowRight, LoaderCircle } from 'lucide-react';
 
 interface SampleLead {
   name: string;
@@ -18,7 +18,7 @@ interface EmailDraft {
 }
 
 export const DemoPreview = () => {
-  const { isAuthenticated, loginWithGoogle } = useAuth();
+  const { isAuthenticated, loginWithGoogle, googleSigningIn } = useAuth();
   const navigate = useNavigate();
 
   const [selectedLead, setSelectedLead] = useState<Omit<SampleLead, 'subject' | 'body'>>({
@@ -134,11 +134,22 @@ export const DemoPreview = () => {
 
             <div className="pt-4 border-t border-slate-800">
               <button
+                type="button"
                 onClick={handleGetStarted}
-                className="w-full py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs transition-colors flex items-center justify-center gap-2 cursor-pointer"
+                disabled={googleSigningIn}
+                className="w-full py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs transition-colors flex items-center justify-center gap-2 disabled:cursor-not-allowed disabled:opacity-70 cursor-pointer"
               >
-                Start Generating For Real Leads
-                <ArrowRight className="w-3.5 h-3.5" />
+                {googleSigningIn ? (
+                  <>
+                    <LoaderCircle className="w-3.5 h-3.5 animate-spin motion-reduce:animate-none" />
+                    Signing in...
+                  </>
+                ) : (
+                  <>
+                    Start Generating For Real Leads
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </>
+                )}
               </button>
             </div>
           </div>
@@ -170,7 +181,7 @@ export const DemoPreview = () => {
 
               {generating ? (
                 <div className="py-16 flex flex-col items-center justify-center space-y-3">
-                  <RefreshCw className="w-8 h-8 text-indigo-400 animate-spin" />
+                  <RefreshCw className="w-8 h-8 text-indigo-400 animate-spin motion-reduce:animate-none" />
                   <p className="text-sm text-indigo-300 font-medium">Gemini 2.5 analyzing context & drafting email...</p>
                 </div>
               ) : (

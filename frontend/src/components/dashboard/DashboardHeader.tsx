@@ -50,7 +50,7 @@ export const DashboardHeader = ({ theme, onToggleTheme }: DashboardHeaderProps) 
           title="Refresh dashboard and user data"
           aria-label="Refresh dashboard and user data"
         >
-          <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`} />
+          <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin motion-reduce:animate-none' : ''}`} />
           {refreshing ? 'Refreshing...' : 'Refresh'}
         </button>
       </div>

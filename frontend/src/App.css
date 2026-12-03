@@ -138,6 +138,10 @@
   background-color: #f8fafc;
 }
 
+[data-app-surface="dashboard"][data-app-theme="light"] [class~="bg-slate-800/60"] {
+  background-color: rgba(226, 232, 240, 0.8);
+}
+
 [data-app-surface="dashboard"][data-app-theme="light"] .dashboard-page [class~="border-[#2a2d3a]"],
 [data-app-surface="dashboard"][data-app-theme="light"] .dashboard-page [class~="border-[#343847]"] {
   border-color: #e2e8f0;

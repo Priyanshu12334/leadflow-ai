@@ -6,6 +6,8 @@ import { paginateLeads } from '../../utils/followUpPagination';
 import { getLeadDisplayEmail, getPrimaryLeadTitle, isDuplicateDisplayValue } from '../../utils/leadDisplay';
 import { useFollowUps } from '../../hooks/useFollowUps';
 import { useAuth } from '../../context/AuthContext';
+import { useColdStartNotice } from '../../hooks/useColdStartNotice';
+import { FadeInContent, LeadsTableSkeleton } from '../common/SkeletonUI';
 import { userApi } from '../../api/userApi';
 import type { LeadListItem } from '../../types';
 import { getErrorMessage } from '../../types';
@@ -14,8 +16,11 @@ const DEMO_LEAD_DETAIL_COLUMNS = new Set(['name', 'email', 'company', 'requireme
 
 export const LeadList = () => {
   const { leads, loading, refreshing, error, refresh } = useFollowUps();
-  const { user } = useAuth();
+  const { user, verifying } = useAuth();
   const isDemo = Boolean(user?.isDemo);
+  const showTableSkeleton = verifying || !user || (loading && leads.length === 0);
+  const showWakeMessage = useColdStartNotice(showTableSkeleton);
+  const [shouldFade] = useState(showTableSkeleton);
   const [searchQuery, setSearchQuery] = useState('');
   const [page, setPage] = useState(1);
   const [selectedLead, setSelectedLead] = useState<LeadListItem | null>(null);
@@ -101,8 +106,8 @@ export const LeadList = () => {
         {!isDemo && <button type="button" onClick={() => { if (sheetUrl) window.open(sheetUrl, '_blank', 'noopener,noreferrer'); }} disabled={!sheetUrl} title={!user?.googleConnected ? 'Connect Google to open your spreadsheet' : !user.spreadsheetId ? 'Configure a spreadsheet to open it' : sheetUrlError || (sheetUrl ? 'Open the configured Google Sheet in a new tab' : 'Loading the configured Google Sheet')} aria-label="Open Google Sheet" className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-md border border-[#2a2d3a] px-2.5 py-2 text-xs text-slate-300 transition-colors hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 disabled:cursor-not-allowed disabled:opacity-100">
           <SiGooglesheets aria-hidden="true" className="h-4 w-4 text-[#34A853]" /> Google Sheet
         </button>}
-        <button type="button" onClick={() => void refresh()} disabled={refreshing} title="Refresh leads" aria-label="Refresh leads" className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-md border border-[#2a2d3a] px-2.5 py-2 text-xs text-slate-300 transition-colors hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 disabled:cursor-not-allowed disabled:opacity-50">
-          <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin' : ''}`} /> Refresh
+        <button type="button" onClick={() => void refresh()} disabled={refreshing || showTableSkeleton} title="Refresh leads" aria-label="Refresh leads" className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-md border border-[#2a2d3a] px-2.5 py-2 text-xs text-slate-300 transition-colors hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 disabled:cursor-not-allowed disabled:opacity-50">
+          <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin motion-reduce:animate-none' : ''}`} /> Refresh
         </button>
       </div>
     </div>
@@ -115,10 +120,10 @@ export const LeadList = () => {
     </label>
 
     {error && <div role="alert" className="mb-3 rounded-md border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-300">{error}</div>}
-    {loading && leads.length === 0 ? <p className="py-8 text-center text-sm text-slate-500">Loading leads...</p>
-      : leads.length === 0 ? <p className="py-8 text-center text-sm text-slate-500">No leads found in the configured sheet.</p>
-        : pageData.total === 0 ? <p className="py-8 text-center text-sm text-slate-500">No leads match your search.</p>
-          : <div className="w-full min-w-0 overflow-x-auto overscroll-x-contain">
+    {showTableSkeleton ? <LeadsTableSkeleton showWakeMessage={showWakeMessage} />
+      : leads.length === 0 ? <FadeInContent animate={shouldFade}><p className="py-8 text-center text-sm text-slate-500">No leads found in the configured sheet.</p></FadeInContent>
+        : pageData.total === 0 ? <FadeInContent animate={shouldFade}><p className="py-8 text-center text-sm text-slate-500">No leads match your search.</p></FadeInContent>
+          : <FadeInContent animate={shouldFade} className="w-full min-w-0 overflow-x-auto overscroll-x-contain">
             <table className="w-full min-w-0 table-fixed text-left text-sm">
               <colgroup><col className="w-[66%]" /><col className="w-[34%]" /></colgroup>
               <thead className="text-xs text-slate-500"><tr><th scope="col" className="px-3 py-2 font-medium">Lead</th><th scope="col" className="px-3 py-2 text-right font-medium">Actions</th></tr></thead>
@@ -138,9 +143,9 @@ export const LeadList = () => {
                 </tr>;
               })}</tbody>
             </table>
-          </div>}
+          </FadeInContent>}
 
-    {!loading && filteredLeads.length > 0 && <div className="mt-4 flex flex-col items-center justify-between gap-3 border-t border-[#2a2d3a] pt-4 sm:flex-row">
+    {!showTableSkeleton && filteredLeads.length > 0 && <div className="mt-4 flex flex-col items-center justify-between gap-3 border-t border-[#2a2d3a] pt-4 sm:flex-row">
       <p className="text-xs text-slate-500">Showing {pageData.first}–{pageData.last} of {pageData.total} leads</p>
       <nav aria-label="Lead pages" className="flex min-w-0 max-w-full flex-wrap items-center justify-center gap-1">
         <button type="button" onClick={() => setPage(Math.max(1, pageData.page - 1))} disabled={pageData.page === 1} className="min-h-9 rounded-md border border-[#2a2d3a] px-2 text-xs text-slate-300 transition-colors hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 disabled:cursor-not-allowed disabled:opacity-40">Previous</button>

@@ -107,6 +107,29 @@ p[class]:not([class~="font-bold"]):not([class~="font-semibold"]):not([class~="fo
   box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.3), 0 1px 2px -1px rgba(0, 0, 0, 0.2);
 }
 
+/* Sidebar focus/outline override */
+#app-sidebar a,
+#app-sidebar button,
+.app-sidebar a,
+.app-sidebar button {
+  outline: none;
+  box-shadow: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#app-sidebar a:focus,
+#app-sidebar button:focus,
+#app-sidebar a:focus-visible,
+#app-sidebar button:focus-visible,
+.app-sidebar a:focus,
+.app-sidebar button:focus,
+.app-sidebar a:focus-visible,
+.app-sidebar button:focus-visible {
+  outline: none;
+  box-shadow: none;
+  border-color: transparent;
+}
+
 /* Input base styles */
 .input-base {
   width: 100%;

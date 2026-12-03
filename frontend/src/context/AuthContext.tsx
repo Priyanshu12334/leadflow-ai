@@ -1,18 +1,29 @@
-import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { userApi } from '../api/userApi';
-import { authApi } from '../api/authApi';
-import { DEMO_TOKEN_STORAGE_KEY } from '../api/axiosClient';
+import { authApi, waitForServerAwake } from '../api/authApi';
 import type { PropsWithChildren } from 'react';
 import type { User } from '../types';
 import { getErrorMessage, isApiError } from '../types';
+import {
+  clearAuthStorage,
+  readAuthToken,
+  readCachedUser,
+  writeCachedUser,
+  writeDemoToken,
+} from '../utils/authStorage';
+
+const IDLE_RESET_DELAY_MS = 8000;
 
 interface AuthContextValue {
   user: User | null;
   loading: boolean;
+  verifying: boolean;
   authError: string | null;
+  googleSigningIn: boolean;
+  googleAuthError: string | null;
   isAuthenticated: boolean;
-  loginWithGoogle: () => void;
+  loginWithGoogle: () => Promise<void>;
   loginWithDemo: () => Promise<void>;
   logout: () => Promise<void>;
   refreshUser: () => Promise<void>;
@@ -22,41 +33,184 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
+function isProtectedPath(pathname: string): boolean {
+  return (
+    pathname === '/dashboard' ||
+    pathname === '/leads' ||
+    pathname === '/contact' ||
+    pathname === '/settings'
+  );
+}
+
+function isDemoPath(pathname: string): boolean {
+  return pathname === '/demo' || pathname.startsWith('/demo/');
+}
+
+function shouldVerifyOnInitialLoad(cachedUser: User | null, pathname: string): boolean {
+  if (cachedUser) return true;
+  if (isProtectedPath(pathname)) return true;
+  if (isDemoPath(pathname) && Boolean(readAuthToken())) return true;
+  return false;
+}
+
 export const AuthProvider = ({ children }: PropsWithChildren) => {
   const navigate = useNavigate();
-  const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [authError, setAuthError] = useState<string | null>(null);
+  const location = useLocation();
 
-  const fetchCurrentUser = useCallback(async () => {
-    setAuthError(null);
-    try {
-      const data = await userApi.getCurrentUser();
-      setUser(data.user || null);
-    } catch (error: unknown) {
-      if (!isApiError(error) || error.status !== 401) {
-        setAuthError(getErrorMessage(error) || 'Failed to authenticate user');
-      } else {
-        window.sessionStorage.removeItem(DEMO_TOKEN_STORAGE_KEY);
-      }
-      setUser(null);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  const [initialState] = useState(() => {
+    const cachedUser = readCachedUser();
+    const needsVerify = shouldVerifyOnInitialLoad(cachedUser, location.pathname);
+    return { cachedUser, needsVerify };
+  });
+
+  const [user, setUser] = useState<User | null>(initialState.cachedUser);
+  const [verifying, setVerifying] = useState<boolean>(initialState.needsVerify);
+  const [authError, setAuthError] = useState<string | null>(null);
+  const [googleSigningIn, setGoogleSigningIn] = useState(false);
+  const [googleAuthError, setGoogleAuthError] = useState<string | null>(null);
+
+  const mountedRef = useRef(true);
+  const verifyInFlightRef = useRef<Promise<void> | null>(null);
+  const pathnameRef = useRef(location.pathname);
+  const idleResetTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
-    fetchCurrentUser();
-  }, [fetchCurrentUser]);
+    pathnameRef.current = location.pathname;
+  }, [location.pathname]);
 
-  const loginWithGoogle = (): void => {
-    window.location.href = authApi.getGoogleAuthUrl();
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
+
+  // Reset googleSigningIn when page is restored from bfcache or tab becomes visible
+  useEffect(() => {
+    const handlePageShow = (e: PageTransitionEvent) => {
+      if (e.persisted && googleSigningIn) {
+        setGoogleSigningIn(false);
+        setGoogleAuthError(null);
+        if (idleResetTimerRef.current) {
+          clearTimeout(idleResetTimerRef.current);
+          idleResetTimerRef.current = null;
+        }
+      }
+    };
+
+    const handleVisibilityChange = () => {
+      if (!document.hidden && googleSigningIn) {
+        setGoogleSigningIn(false);
+        setGoogleAuthError(null);
+        if (idleResetTimerRef.current) {
+          clearTimeout(idleResetTimerRef.current);
+          idleResetTimerRef.current = null;
+        }
+      }
+    };
+
+    window.addEventListener('pageshow', handlePageShow);
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
+    return () => {
+      window.removeEventListener('pageshow', handlePageShow);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      if (idleResetTimerRef.current) {
+        clearTimeout(idleResetTimerRef.current);
+        idleResetTimerRef.current = null;
+      }
+    };
+  }, [googleSigningIn]);
+
+  const verifyCurrentUser = useCallback(async (isInitialVerify = false) => {
+    if (isInitialVerify && verifyInFlightRef.current) {
+      return verifyInFlightRef.current;
+    }
+
+    const run = async () => {
+      if (mountedRef.current) setAuthError(null);
+      try {
+        const data = await authApi.getMe();
+        if (data.user) {
+          writeCachedUser(data.user);
+        } else {
+          clearAuthStorage();
+        }
+        if (mountedRef.current) {
+          setUser(data.user || null);
+        }
+      } catch (error: unknown) {
+        if (isApiError(error) && error.status === 401) {
+          clearAuthStorage();
+          if (mountedRef.current) {
+            setUser(null);
+            if (isProtectedPath(pathnameRef.current) || isDemoPath(pathnameRef.current)) {
+              navigate('/login', { replace: true });
+            }
+          }
+        } else if (mountedRef.current) {
+          setAuthError(getErrorMessage(error) || 'Failed to authenticate user');
+        }
+      } finally {
+        if (isInitialVerify) {
+          verifyInFlightRef.current = null;
+          if (mountedRef.current) {
+            setVerifying(false);
+          }
+        }
+      }
+    };
+
+    const promise = run();
+    if (isInitialVerify) {
+      verifyInFlightRef.current = promise;
+    }
+    return promise;
+  }, [navigate]);
+
+  useEffect(() => {
+    if (!initialState.needsVerify) return;
+    void verifyCurrentUser(true);
+  }, [initialState.needsVerify, verifyCurrentUser]);
+
+  const loginWithGoogle = async (): Promise<void> => {
+    if (googleSigningIn) return;
+    setGoogleAuthError(null);
+    setGoogleSigningIn(true);
+    try {
+      await waitForServerAwake();
+      // Start idle reset timer after wake-up request is sent (actual pending request)
+      if (mountedRef.current && !idleResetTimerRef.current) {
+        idleResetTimerRef.current = setTimeout(() => {
+          if (mountedRef.current && googleSigningIn) {
+            setGoogleSigningIn(false);
+            setGoogleAuthError(null);
+          }
+          idleResetTimerRef.current = null;
+        }, IDLE_RESET_DELAY_MS);
+      }
+      window.location.href = authApi.getGoogleAuthUrl();
+    } catch (error: unknown) {
+      if (mountedRef.current) {
+        setGoogleSigningIn(false);
+        setGoogleAuthError(getErrorMessage(error) || 'Could not reach the server. Please try again.');
+        if (idleResetTimerRef.current) {
+          clearTimeout(idleResetTimerRef.current);
+          idleResetTimerRef.current = null;
+        }
+      }
+    }
   };
 
   const loginWithDemo = async (): Promise<void> => {
     const token = await authApi.loginWithDemo();
-    window.sessionStorage.setItem(DEMO_TOKEN_STORAGE_KEY, token);
-    await fetchCurrentUser();
+    writeDemoToken(token);
+    const data = await authApi.getMe();
+    if (data.user) {
+      writeCachedUser(data.user);
+      setUser(data.user);
+    }
+    setVerifying(false);
     navigate('/demo', { replace: true });
   };
 
@@ -67,30 +221,40 @@ export const AuthProvider = ({ children }: PropsWithChildren) => {
     } catch (error: unknown) {
       console.error('Logout error:', error);
     } finally {
-      window.sessionStorage.removeItem(DEMO_TOKEN_STORAGE_KEY);
+      clearAuthStorage();
       setUser(null);
+      setVerifying(false);
       window.location.href = isDemo ? '/login' : '/';
     }
   };
 
   const updateUserData = (updatedUser: User): void => {
+    writeCachedUser(updatedUser);
     setUser(updatedUser);
   };
 
   const disconnectGoogle = async (): Promise<void> => {
     const data = await userApi.disconnectGoogle();
+    writeCachedUser(data.user);
     setUser(data.user);
   };
 
-  const value = {
+  const refreshUser = useCallback(async () => {
+    await verifyCurrentUser(false);
+  }, [verifyCurrentUser]);
+
+  const value: AuthContextValue = {
     user,
-    loading,
+    loading: verifying,
+    verifying,
     authError,
+    googleSigningIn,
+    googleAuthError,
     isAuthenticated: Boolean(user),
     loginWithGoogle,
     loginWithDemo,
     logout,
-    refreshUser: fetchCurrentUser,
+    refreshUser,
     disconnectGoogle,
     updateUserData,
   };

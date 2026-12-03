@@ -8,6 +8,8 @@ import { ProcessingResultsPanel } from '../components/dashboard/ProcessingResult
 import type { LeadProcessingResult } from '../types';
 import { OAuthFeedback } from '../components/common/OAuthFeedback';
 import { useAuth } from '../context/AuthContext';
+import { useColdStartNotice } from '../hooks/useColdStartNotice';
+import { DashboardSkeleton, FadeInContent } from '../components/common/SkeletonUI';
 
 interface DashboardPageProps {
   theme: 'dark' | 'light';
@@ -15,9 +17,13 @@ interface DashboardPageProps {
 }
 
 export const DashboardPage = ({ theme, onToggleTheme }: DashboardPageProps) => {
-  const { user } = useAuth();
+  const { user, verifying } = useAuth();
   const [lastResults, setLastResults] = useState<LeadProcessingResult | null>(null);
   const [hasProcessed, setHasProcessed] = useState(false);
+
+  const showSkeleton = verifying || !user;
+  const showWakeMessage = useColdStartNotice(showSkeleton);
+  const [shouldFade] = useState(showSkeleton);
 
   useEffect(() => {
     if (!hasProcessed) return;
@@ -29,39 +35,45 @@ export const DashboardPage = ({ theme, onToggleTheme }: DashboardPageProps) => {
     if (user?.isDemo) setHasProcessed(true);
   };
 
+  if (showSkeleton) {
+    return <DashboardSkeleton showWakeMessage={showWakeMessage} />;
+  }
+
   return (
-    <div className="dashboard-page max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      <OAuthFeedback />
-      {/* Page Header */}
-      <div className="mb-6">
-        <DashboardHeader theme={theme} onToggleTheme={onToggleTheme} />
-      </div>
-
-      {/* Status row: Google connection + Draft quota */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
-        <GoogleStatusCard />
-        <UsageMetricsCard />
-      </div>
-
-      {/* Spreadsheet configuration */}
-      <div className="mb-4">
-        <SpreadsheetConfigCard />
-      </div>
-
-      {/* Process leads */}
-      <div className="mb-4">
-        <div id="process-leads">
-          <ProcessLeadsCard onProcessingComplete={handleProcessingComplete} />
+    <FadeInContent animate={shouldFade}>
+      <div className="dashboard-page max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <OAuthFeedback />
+        {/* Page Header */}
+        <div className="mb-6">
+          <DashboardHeader theme={theme} onToggleTheme={onToggleTheme} />
         </div>
-      </div>
 
-      {lastResults && (!user?.isDemo || hasProcessed) && (
-        <div id="processing-results" className="mb-4 scroll-mt-20">
-          <ProcessingResultsPanel
-            results={lastResults}
-          />
+        {/* Status row: Google connection + Draft quota */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+          <GoogleStatusCard />
+          <UsageMetricsCard />
         </div>
-      )}
-    </div>
+
+        {/* Spreadsheet configuration */}
+        <div className="mb-4">
+          <SpreadsheetConfigCard />
+        </div>
+
+        {/* Process leads */}
+        <div className="mb-4">
+          <div id="process-leads">
+            <ProcessLeadsCard onProcessingComplete={handleProcessingComplete} />
+          </div>
+        </div>
+
+        {lastResults && (!user?.isDemo || hasProcessed) && (
+          <div id="processing-results" className="mb-4 scroll-mt-20">
+            <ProcessingResultsPanel
+              results={lastResults}
+            />
+          </div>
+        )}
+      </div>
+    </FadeInContent>
   );
 };

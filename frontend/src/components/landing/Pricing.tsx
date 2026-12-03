@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
-import { Check } from 'lucide-react';
+import { Check, LoaderCircle } from 'lucide-react';
 
 const plans = [
   {
@@ -59,7 +59,7 @@ const plans = [
 ];
 
 export const Pricing = () => {
-  const { loginWithGoogle } = useAuth();
+  const { loginWithGoogle, googleSigningIn } = useAuth();
   const [billing, setBilling] = useState<'monthly' | 'yearly'>('monthly');
 
   return (
@@ -150,17 +150,21 @@ export const Pricing = () => {
 
               <div className="px-6 pb-6">
                 <button
-                  onClick={plan.comingSoon ? undefined : loginWithGoogle}
-                  disabled={plan.comingSoon}
-                  className={`w-full py-2 text-sm font-medium rounded-md transition-colors ${
+                  type="button"
+                  onClick={plan.comingSoon ? undefined : () => { void loginWithGoogle(); }}
+                  disabled={plan.comingSoon || googleSigningIn}
+                  className={`w-full py-2 text-sm font-medium rounded-md transition-colors inline-flex items-center justify-center gap-2 ${
                     plan.comingSoon
                       ? 'bg-[#0f1117] text-slate-500 border border-[#2a2d3a] cursor-not-allowed'
+                      : googleSigningIn
+                      ? 'bg-indigo-600 text-white opacity-70 cursor-not-allowed'
                       : plan.highlighted
                       ? 'bg-indigo-600 hover:bg-indigo-500 text-white cursor-pointer'
                       : 'bg-[#0f1117] hover:bg-[#1e2130] text-slate-300 border border-[#2a2d3a] hover:border-slate-500 cursor-pointer'
                   }`}
                 >
-                  {plan.cta}
+                  {!plan.comingSoon && googleSigningIn && <LoaderCircle className="w-4 h-4 animate-spin motion-reduce:animate-none" />}
+                  {!plan.comingSoon && googleSigningIn ? 'Signing in...' : plan.cta}
                 </button>
               </div>
             </div>

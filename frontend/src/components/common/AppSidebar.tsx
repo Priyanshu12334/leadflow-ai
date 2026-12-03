@@ -42,14 +42,14 @@ export const AppSidebar = ({ mobileOpen, onCloseMobile }: AppSidebarProps) => {
       </div>
 
       <nav aria-label="Primary navigation" className="mt-9 space-y-1.5">
-        {navigation.map(({ to, label, icon: Icon, end }) => <NavLink key={to} to={to} end={end} onClick={(event) => { if (event.detail > 0) event.currentTarget.blur(); onCloseMobile(); }} className={({ isActive }) => `flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors outline-none shadow-none focus:outline-none focus:ring-0 focus:shadow-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-500 focus-visible:ring-0 focus-visible:shadow-none ${isActive ? activeClass : inactiveClass}`}>
+        {navigation.map(({ to, label, icon: Icon, end }) => <NavLink key={to} to={to} end={end} onClick={(event) => { if (event.detail > 0) event.currentTarget.blur(); onCloseMobile(); }} className={({ isActive }) => `flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors outline-none focus:outline-none focus:ring-0 focus-visible:outline-none focus-visible:ring-0 border-0 ${isActive ? activeClass : inactiveClass}`} style={{ WebkitTapHighlightColor: 'transparent' }}>
           <Icon className="h-[18px] w-[18px] shrink-0" />
           <span>{label}</span>
         </NavLink>)}
       </nav>
 
       <div className="mt-auto space-y-4 border-t border-[#2a2d3a] pt-4">
-        <Link to={user?.isDemo ? '/demo/settings' : '/settings'} onClick={onCloseMobile} aria-label="Open Settings" className="flex min-w-0 cursor-pointer flex-wrap items-center gap-x-2.5 gap-y-1 rounded-lg bg-[#1e2130] p-2.5 transition-colors hover:bg-[#1e2130] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#13151f]">
+        <Link to={user?.isDemo ? '/demo/settings' : '/settings'} onClick={onCloseMobile} aria-label="Open Settings" className="flex min-w-0 cursor-pointer flex-wrap items-center gap-x-2.5 gap-y-1 rounded-lg bg-[#1e2130] p-2.5 transition-colors hover:bg-[#1e2130] outline-none focus:outline-none focus:ring-0 focus-visible:outline-none focus-visible:ring-0 border-0" style={{ WebkitTapHighlightColor: 'transparent' }}>
           <div aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-indigo-500/15 text-sm font-semibold text-indigo-200">{initials(user?.name, user?.email)}</div>
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-medium text-slate-100">{user?.name || 'LeadFlow user'}</p>

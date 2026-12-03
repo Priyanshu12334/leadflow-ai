@@ -1,12 +1,15 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import { ArrowRight, ShieldCheck } from 'lucide-react';
+import { AlertTriangle, ArrowRight, LoaderCircle } from 'lucide-react';
 import { GoogleIcon } from '../common/GoogleIcon';
+import { useColdStartNotice } from '../../hooks/useColdStartNotice';
+import { ColdStartStatusLine } from '../common/SkeletonUI';
 
 export const CtaSection = () => {
-  const { isAuthenticated, loginWithGoogle } = useAuth();
+  const { isAuthenticated, loginWithGoogle, googleSigningIn, googleAuthError } = useAuth();
   const navigate = useNavigate();
+  const showWakeMessage = useColdStartNotice(googleSigningIn);
 
   return (
     <section className="py-16 bg-[#13151f] border-b border-[#2a2d3a]">
@@ -18,7 +21,7 @@ export const CtaSection = () => {
           Join founders, SDRs, and agencies saving hours every week with AI-generated Gmail drafts.
         </p>
 
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-3 mb-5">
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-3 mb-1">
           {isAuthenticated ? (
             <button
               onClick={() => navigate('/dashboard')}
@@ -29,12 +32,24 @@ export const CtaSection = () => {
             </button>
           ) : (
             <button
-              onClick={loginWithGoogle}
-              className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium px-6 py-2.5 rounded-md transition-colors cursor-pointer"
+              type="button"
+              onClick={() => { void loginWithGoogle(); }}
+              disabled={googleSigningIn}
+              className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium px-6 py-2.5 rounded-md transition-colors disabled:cursor-not-allowed disabled:opacity-70 cursor-pointer"
             >
-              <GoogleIcon />
-              Connect with Google
+              {googleSigningIn ? <LoaderCircle className="w-4 h-4 animate-spin motion-reduce:animate-none" /> : <GoogleIcon />}
+              {googleSigningIn ? 'Signing in...' : 'Connect with Google'}
             </button>
+          )}
+        </div>
+        <div className="mb-1 flex min-h-5 items-center justify-center">
+          {googleAuthError ? (
+            <p role="alert" className="flex items-center justify-center gap-1.5 text-xs text-red-300">
+              <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
+              {googleAuthError}
+            </p>
+          ) : (
+            <ColdStartStatusLine visible={showWakeMessage} />
           )}
         </div>
 

@@ -2,6 +2,9 @@ import { useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import emailjs from '@emailjs/browser';
 import { ArrowUpRight, LoaderCircle, Send } from 'lucide-react';
 import { FaEnvelope, FaGithub, FaGlobe, FaLinkedin } from 'react-icons/fa';
+import { useAuth } from '../context/AuthContext';
+import { useColdStartNotice } from '../hooks/useColdStartNotice';
+import { ColdStartStatusLine, FadeInContent } from '../components/common/SkeletonUI';
 
 const contactLinks = [
   { label: 'Contact us by email', detail: 'suyalpriyanshu2@gmail.com', subtitle: 'Get in touch', href: 'mailto:suyalpriyanshu2@gmail.com', icon: FaEnvelope, color: 'text-red-300', iconBg: 'bg-red-400/10', external: false },
@@ -11,6 +14,11 @@ const contactLinks = [
 ];
 
 export const ContactPage = () => {
+  const { user, verifying } = useAuth();
+  const showSkeleton = verifying || !user;
+  const showWakeMessage = useColdStartNotice(showSkeleton);
+  const [shouldFade] = useState(showSkeleton);
+
   const config = {
     serviceId: import.meta.env.VITE_EMAILJS_SERVICE_ID?.trim(),
     templateId: import.meta.env.VITE_EMAILJS_TEMPLATE_ID?.trim(),
@@ -82,7 +90,24 @@ export const ContactPage = () => {
     }
   };
 
-  return <main className="contact-page mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+  if (showSkeleton) {
+    return (
+      <main className="contact-page mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8" role="status" aria-busy="true" aria-label="Loading contact page">
+        <header className="mb-8 sm:mb-10">
+          <div className="h-4 w-32 animate-pulse rounded-lg bg-slate-800/60 motion-reduce:animate-none" />
+          <div className="mt-2 h-8 w-36 animate-pulse rounded-lg bg-slate-800/60 motion-reduce:animate-none" />
+          <div className="mt-2 h-5 w-80 max-w-full animate-pulse rounded-lg bg-slate-800/60 motion-reduce:animate-none" />
+          <ColdStartStatusLine visible={showWakeMessage} className="mt-2" />
+        </header>
+        <div className="grid min-w-0 gap-5 lg:grid-cols-[1.08fr_0.92fr] lg:gap-6">
+          <div className="h-[460px] animate-pulse rounded-2xl bg-slate-800/60 motion-reduce:animate-none" />
+          <div className="h-[460px] animate-pulse rounded-2xl bg-slate-800/60 motion-reduce:animate-none" />
+        </div>
+      </main>
+    );
+  }
+
+  return <FadeInContent animate={shouldFade}><main className="contact-page mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
     <header className="mb-8 sm:mb-10">
       <p className="text-sm uppercase tracking-[0.15em] text-indigo-300">We're here to help</p>
       <h1 className="mt-2 text-2xl font-semibold tracking-tight text-slate-100">Let's talk</h1>
@@ -135,12 +160,12 @@ export const ContactPage = () => {
             <textarea name="message" required minLength={10} maxLength={4000} rows={5} value={form.message} onChange={handleChange} disabled={sending} className="mt-1.5 h-32 min-h-32 w-full resize-none overflow-y-auto rounded-md border border-[#343847] bg-[#0f1117] px-3 py-2.5 text-sm text-slate-100 outline-none transition focus:border-indigo-500 focus-visible:ring-2 focus-visible:ring-indigo-500/40 disabled:opacity-60" />
           </label>
           <button type="submit" disabled={sending || missingConfig.length > 0} className="inline-flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-indigo-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300 focus-visible:ring-offset-2 focus-visible:ring-offset-[#1a1d27] disabled:cursor-not-allowed disabled:opacity-60">
-            {sending ? <><LoaderCircle className="h-4 w-4 animate-spin" /> Sending…</> : <><Send className="h-4 w-4" /> Send message</>}
+            {sending ? <><LoaderCircle className="h-4 w-4 animate-spin motion-reduce:animate-none" /> Sending…</> : <><Send className="h-4 w-4" /> Send message</>}
           </button>
           {error && <p role="alert" className="rounded-md border border-red-400/20 bg-red-400/5 px-3 py-2.5 text-xs leading-relaxed text-red-200">{error}</p>}
           {success && <p role="status" className="rounded-md border border-emerald-400/20 bg-emerald-400/5 px-3 py-2.5 text-xs leading-relaxed text-emerald-200">{success}</p>}
         </form>
       </section>
     </div>
-  </main>;
+  </main></FadeInContent>;
 };

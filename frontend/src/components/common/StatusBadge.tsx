@@ -60,7 +60,7 @@ export const StatusBadge = ({ status, text, size = 'md' }: StatusBadgeProps) => 
     case 'Processing':
       return (
         <span className={`inline-flex items-center gap-1 font-medium rounded-full bg-indigo-500/10 text-indigo-400 border border-indigo-500/25 ${sizeClasses}`}>
-          <Clock className="w-3 h-3 animate-spin" />
+          <Clock className="w-3 h-3 animate-spin motion-reduce:animate-none" />
           {text || 'Processing'}
         </span>
       );

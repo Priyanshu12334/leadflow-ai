@@ -257,7 +257,7 @@ export const ProcessLeadsCard = ({ onProcessingComplete }: ProcessLeadsCardProps
       >
         {processing ? (
           <>
-            <RefreshCw className="w-4 h-4 animate-spin" />
+            <RefreshCw className="w-4 h-4 animate-spin motion-reduce:animate-none" />
             <span>Processing Leads...</span>
           </>
         ) : (
