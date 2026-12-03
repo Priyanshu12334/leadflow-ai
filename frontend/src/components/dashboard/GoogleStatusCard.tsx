@@ -96,7 +96,7 @@ export const GoogleStatusCard = () => {
           )}
           <button
             type="button"
-            onClick={loginWithGoogle}
+            onClick={() => void loginWithGoogle()}
             className="flex items-center gap-1.5 text-xs font-medium bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1.5 rounded-md transition-colors cursor-pointer"
           >
             <RefreshCw className="w-3 h-3" />

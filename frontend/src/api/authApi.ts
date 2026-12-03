@@ -11,8 +11,8 @@ const BACKEND_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 let serverAwake = false;
 let healthCheckPromise: Promise<void> | null = null;
 
-async function requestHealth(): Promise<void> {
-  await axiosClient.get<{ ok: boolean }>('/api/health');
+async function requestHealth(signal?: AbortSignal): Promise<void> {
+  await axiosClient.get<{ ok: boolean }>('/api/health', { signal });
   serverAwake = true;
 }
 
@@ -27,13 +27,13 @@ export function pingServerHealth(): void {
     });
 }
 
-export async function waitForServerAwake(): Promise<void> {
+export async function waitForServerAwake(signal?: AbortSignal): Promise<void> {
   if (serverAwake) return;
   if (healthCheckPromise) {
     await healthCheckPromise;
     if (serverAwake) return;
   }
-  await requestHealth();
+  await requestHealth(signal);
 }
 
 export const authApi = {

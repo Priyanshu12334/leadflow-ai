@@ -23,7 +23,7 @@ interface AuthContextValue {
   googleSigningIn: boolean;
   googleAuthError: string | null;
   isAuthenticated: boolean;
-  loginWithGoogle: () => Promise<void>;
+  loginWithGoogle: (signal?: AbortSignal) => Promise<void>;
   loginWithDemo: () => Promise<void>;
   logout: () => Promise<void>;
   refreshUser: () => Promise<void>;
@@ -173,12 +173,12 @@ export const AuthProvider = ({ children }: PropsWithChildren) => {
     void verifyCurrentUser(true);
   }, [initialState.needsVerify, verifyCurrentUser]);
 
-  const loginWithGoogle = async (): Promise<void> => {
+  const loginWithGoogle = async (signal?: AbortSignal): Promise<void> => {
     if (googleSigningIn) return;
     setGoogleAuthError(null);
     setGoogleSigningIn(true);
     try {
-      await waitForServerAwake();
+      await waitForServerAwake(signal);
       // Start idle reset timer after wake-up request is sent (actual pending request)
       if (mountedRef.current && !idleResetTimerRef.current) {
         idleResetTimerRef.current = setTimeout(() => {

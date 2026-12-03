@@ -259,7 +259,7 @@ export const SpreadsheetConfigCard = ({ onConfigSaved }: SpreadsheetConfigCardPr
                 <>
                   <span className="text-xs text-amber-400">{tabError || 'Could not verify the configured tab. The workbook link above is still available.'}</span>
                   {reconnectForSheets && (
-                    <button type="button" onClick={loginWithGoogle} className="self-start text-xs text-indigo-400 hover:text-indigo-300">
+                    <button type="button" onClick={() => void loginWithGoogle()} className="self-start text-xs text-indigo-400 hover:text-indigo-300">
                       Reconnect Google and approve Sheets access
                     </button>
                   )}
