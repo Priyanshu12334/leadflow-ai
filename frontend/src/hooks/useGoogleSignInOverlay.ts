@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback, useRef } from 'react';
 
-type WaitStage = 0 | 1 | 2;
+type WaitStage = 0 | 1;
 
 interface GoogleSignInOverlayState {
   showOverlay: boolean;
@@ -10,8 +10,7 @@ interface GoogleSignInOverlayState {
 
 const MESSAGES: Record<WaitStage, string> = {
   0: 'Signing in...',
-  1: 'Connecting to server...',
-  2: 'Waking up the server, this can take a moment...',
+  1: 'Connecting to server, please wait...',
 };
 
 export function useGoogleSignInOverlay(isSigningIn: boolean): GoogleSignInOverlayState & {
@@ -26,11 +25,9 @@ export function useGoogleSignInOverlay(isSigningIn: boolean): GoogleSignInOverla
   const timersRef = useRef<{
     overlayTimer: ReturnType<typeof setTimeout> | null;
     stage3sTimer: ReturnType<typeof setTimeout> | null;
-    stage8sTimer: ReturnType<typeof setTimeout> | null;
   }>({
     overlayTimer: null,
     stage3sTimer: null,
-    stage8sTimer: null,
   });
 
   const abortControllerRef = useRef<AbortController | null>(null);
@@ -44,10 +41,6 @@ export function useGoogleSignInOverlay(isSigningIn: boolean): GoogleSignInOverla
     if (timersRef.current.stage3sTimer) {
       clearTimeout(timersRef.current.stage3sTimer);
       timersRef.current.stage3sTimer = null;
-    }
-    if (timersRef.current.stage8sTimer) {
-      clearTimeout(timersRef.current.stage8sTimer);
-      timersRef.current.stage8sTimer = null;
     }
   }, []);
 
@@ -103,10 +96,6 @@ export function useGoogleSignInOverlay(isSigningIn: boolean): GoogleSignInOverla
     timersRef.current.stage3sTimer = setTimeout(() => {
       setState((prev) => (prev.waitStage === 1 ? prev : { ...prev, waitStage: 1, message: MESSAGES[1] }));
     }, 3000);
-
-    timersRef.current.stage8sTimer = setTimeout(() => {
-      setState((prev) => (prev.waitStage === 2 ? prev : { ...prev, waitStage: 2, message: MESSAGES[2] }));
-    }, 8000);
 
     return () => {
       clearAllTimers();

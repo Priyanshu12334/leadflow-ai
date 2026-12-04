@@ -29,6 +29,9 @@ interface AuthContextValue {
   refreshUser: () => Promise<void>;
   disconnectGoogle: () => Promise<void>;
   updateUserData: (updatedUser: User) => void;
+  loggingOut: boolean;
+  logoutError: string | null;
+  setLogoutError: (error: string | null) => void;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -68,6 +71,8 @@ export const AuthProvider = ({ children }: PropsWithChildren) => {
   const [authError, setAuthError] = useState<string | null>(null);
   const [googleSigningIn, setGoogleSigningIn] = useState(false);
   const [googleAuthError, setGoogleAuthError] = useState<string | null>(null);
+  const [loggingOut, setLoggingOut] = useState(false);
+  const [logoutError, setLogoutError] = useState<string | null>(null);
 
   const mountedRef = useRef(true);
   const verifyInFlightRef = useRef<Promise<void> | null>(null);
@@ -224,15 +229,27 @@ export const AuthProvider = ({ children }: PropsWithChildren) => {
 
   const logout = async (): Promise<void> => {
     const isDemo = Boolean(user?.isDemo);
+    setLogoutError(null);
+    setLoggingOut(true);
+    const startTime = Date.now();
+    let logoutErrorValue: unknown = null;
     try {
       await authApi.logout();
     } catch (error: unknown) {
-      console.error('Logout error:', error);
+      logoutErrorValue = error;
     } finally {
-      clearAuthStorage();
-      setUser(null);
-      setVerifying(false);
-      window.location.href = isDemo ? '/login' : '/';
+      const elapsed = Date.now() - startTime;
+      const remaining = Math.max(0, 800 - elapsed);
+      setTimeout(() => {
+        clearAuthStorage();
+        setUser(null);
+        setVerifying(false);
+        setLoggingOut(false);
+        if (logoutErrorValue) {
+          setLogoutError(getErrorMessage(logoutErrorValue) || 'Logout failed. Please try again.');
+        }
+        navigate(isDemo ? '/login' : '/');
+      }, remaining);
     }
   };
 
@@ -258,6 +275,9 @@ export const AuthProvider = ({ children }: PropsWithChildren) => {
     authError,
     googleSigningIn,
     googleAuthError,
+    loggingOut,
+    logoutError,
+    setLogoutError,
     isAuthenticated: Boolean(user),
     loginWithGoogle,
     loginWithDemo,

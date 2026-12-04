@@ -105,10 +105,10 @@ export const Hero = () => {
                   <p
                     role="status"
                     aria-live="polite"
-                    className="text-sm text-slate-400 text-center transition-opacity duration-300 motion-reduce:transition-none"
+                    className="text-sm text-slate-400 text-center transition-opacity duration-300 motion-reduce:transition-none animate-pulse"
                     style={{ minHeight: '1.25rem' }}
                   >
-                    {message}
+                    Connecting to server, please wait...
                   </p>
                 )
               )}

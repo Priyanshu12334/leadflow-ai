@@ -5,7 +5,7 @@ interface GoogleSignInOverlayProps {
   isOpen: boolean;
   message: string;
   onCancel: () => void;
-  waitStage: 0 | 1 | 2;
+  waitStage: 0 | 1;
 }
 
 export const GoogleSignInOverlay = ({
@@ -56,19 +56,11 @@ export const GoogleSignInOverlay = ({
           </p>
           <p
             className={`text-sm text-slate-200 transition-all duration-300 motion-reduce:transition-none ${
-              waitStage === 1 ? 'opacity-100' : 'opacity-0'
+              waitStage === 1 ? 'opacity-100 animate-pulse' : 'opacity-0'
             }`}
             style={{ minHeight: '1.25rem' }}
           >
-            Connecting to server...
-          </p>
-          <p
-            className={`text-sm text-slate-200 transition-all duration-300 motion-reduce:transition-none ${
-              waitStage === 2 ? 'opacity-100 animate-pulse motion-reduce:animate-none' : 'opacity-0'
-            }`}
-            style={{ minHeight: '1.25rem' }}
-          >
-            Waking up the server, this can take a moment...
+            Connecting to server, please wait...
           </p>
 
           <button

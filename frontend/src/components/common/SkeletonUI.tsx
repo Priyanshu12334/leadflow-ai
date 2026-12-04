@@ -36,7 +36,7 @@ export const ColdStartStatusLine = ({ visible, className = '' }: { visible: bool
         visible ? 'opacity-100' : 'pointer-events-none select-none opacity-0'
       }`}
     >
-      Waking up the server, this can take a moment...
+      Connecting to server, please wait...
     </p>
   </div>
 );

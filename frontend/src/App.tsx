@@ -9,6 +9,7 @@ import { PublicOnlyRoute } from './components/common/PublicOnlyRoute';
 import { Navbar } from './components/common/Navbar';
 import { Footer } from './components/common/Footer';
 import { RouteScrollManager } from './components/common/RouteScrollManager';
+import { LogoutLoader } from './components/common/LogoutLoader';
 import { LandingPage } from './pages/LandingPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { LeadsPage } from './pages/FollowUpsPage';
@@ -127,6 +128,20 @@ function DashboardLayout({ children, theme, onToggleTheme }: PropsWithChildren<{
   );
 }
 
+function LogoutStatusIndicator() {
+  const { loggingOut, logoutError, setLogoutError } = useAuth();
+
+  if (loggingOut) {
+    return <LogoutLoader showError={false} error={null} onDismiss={() => {}} />;
+  }
+
+  if (logoutError) {
+    return <LogoutLoader showError={true} error={logoutError} onDismiss={() => setLogoutError(null)} />;
+  }
+
+  return null;
+}
+
 export default function App() {
   const [theme, setTheme] = useState<Theme>(() =>
     window.localStorage.getItem('leadflow-dashboard-theme') === 'light' ? 'light' : 'dark',
@@ -144,7 +159,8 @@ export default function App() {
       <AuthProvider>
         <DemoHistoryGuard />
         <FollowUpsProvider>
-        <Routes>
+          <LogoutStatusIndicator />
+          <Routes>
           <Route
             path="/terms"
             element={
