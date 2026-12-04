@@ -1,5 +1,6 @@
 import { LogOut } from 'lucide-react';
 import { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useAuth } from '../context/AuthContext';
 import { useColdStartNotice } from '../hooks/useColdStartNotice';
 import { FadeInContent, SettingsSkeleton } from '../components/common/SkeletonUI';
@@ -102,16 +103,19 @@ export const SettingsPage = () => {
           </button>
         </section>
 
-        {confirmLogout && <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" onMouseDown={(event) => { if (event.target === event.currentTarget) setConfirmLogout(false); }}>
-          <section role="alertdialog" aria-modal="true" aria-labelledby="logout-confirm-title" aria-describedby="logout-confirm-message" className="w-full max-w-sm rounded-lg border border-[#343847] bg-[#1a1d27] p-5 shadow-2xl">
-            <h2 id="logout-confirm-title" className="text-base font-semibold text-slate-100">Log out?</h2>
-            <p id="logout-confirm-message" className="mt-2 text-sm text-slate-400">Are you sure you want to log out of LeadFlow?</p>
-            <div className="mt-5 flex justify-end gap-2">
-              <button type="button" onClick={() => setConfirmLogout(false)} className="inline-flex min-h-9 cursor-pointer items-center justify-center rounded-md border border-[#343847] px-3 text-sm font-medium text-slate-300 transition-colors hover:bg-white/5">Cancel</button>
-              <button type="button" onClick={() => { setConfirmLogout(false); void logout(); }} className="inline-flex min-h-9 cursor-pointer items-center justify-center rounded-md bg-red-500 px-3 text-sm font-medium text-white transition-colors hover:bg-red-600">Log out</button>
-            </div>
-          </section>
-        </div>}
+        {confirmLogout && createPortal(
+          <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4" onMouseDown={(event) => { if (event.target === event.currentTarget) setConfirmLogout(false); }}>
+            <section role="alertdialog" aria-modal="true" aria-labelledby="logout-confirm-title" aria-describedby="logout-confirm-message" className="w-full max-w-sm rounded-lg bg-[#1a1d27] p-5 shadow-2xl">
+              <h2 id="logout-confirm-title" className="text-base font-semibold text-white">Log out?</h2>
+              <p id="logout-confirm-message" className="mt-2 text-sm text-white/80">Are you sure you want to log out of LeadFlow?</p>
+              <div className="mt-5 flex justify-end gap-2">
+                <button type="button" onClick={() => setConfirmLogout(false)} className="inline-flex min-h-9 cursor-pointer items-center justify-center rounded-md border border-[#343847] px-3 text-sm font-medium text-white transition-colors hover:bg-white/5">Cancel</button>
+                <button type="button" onClick={() => { setConfirmLogout(false); void logout(); }} className="inline-flex min-h-9 cursor-pointer items-center justify-center rounded-md bg-red-500 px-3 text-sm font-medium text-white transition-colors hover:bg-red-600">Log out</button>
+              </div>
+            </section>
+          </div>,
+          document.body,
+        )}
       </div>
     </FadeInContent>
   );
