@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
-import { Moon, RefreshCw, Sun } from 'lucide-react';
+import { LogOut, Moon, RefreshCw, Sun } from 'lucide-react';
 import { useFollowUps } from '../../hooks/useFollowUps';
 
 interface DashboardHeaderProps {
@@ -9,7 +9,7 @@ interface DashboardHeaderProps {
 }
 
 export const DashboardHeader = ({ theme, onToggleTheme }: DashboardHeaderProps) => {
-  const { user, refreshUser } = useAuth();
+  const { user, refreshUser, exitDemo } = useAuth();
   const { refresh: refreshLeads } = useFollowUps();
   const [refreshing, setRefreshing] = useState(false);
 
@@ -28,7 +28,20 @@ export const DashboardHeader = ({ theme, onToggleTheme }: DashboardHeaderProps) 
       <div>
         <div className="flex flex-wrap items-center gap-2">
           <h1 className="text-2xl font-semibold text-slate-100">{user?.name?.trim() ? ` ${user.name.trim()}` : 'Welcome back!'}</h1>
-          {user?.isDemo && <span className="rounded-full border border-indigo-400/25 bg-indigo-500/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-indigo-300">Demo mode</span>}
+          {user?.isDemo && (
+            <>
+              <span className="rounded-full border border-indigo-400/25 bg-indigo-500/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-indigo-300">Demo mode: sample data</span>
+              <button
+                type="button"
+                onClick={() => exitDemo()}
+                className="ml-2 flex items-center gap-1.5 rounded-md border border-[#2a2d3a] bg-[#1a1d27] px-2.5 py-1 text-xs text-slate-300 transition-colors hover:bg-[#1e2130] hover:text-slate-100 cursor-pointer"
+                aria-label="Exit demo mode"
+              >
+                <LogOut className="h-3 w-3" />
+                Exit demo
+              </button>
+            </>
+          )}
         </div>
         <p className="mt-0.5 text-xs text-slate-500">Your account and lead activity at a glance.</p>
       </div>

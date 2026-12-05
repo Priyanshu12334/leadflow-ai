@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { userApi } from '../api/userApi';
-import { authApi, waitForServerAwake, BACKEND_URL } from '../api/authApi';
+import { authApi, BACKEND_URL } from '../api/authApi';
 import type { PropsWithChildren } from 'react';
 import type { User } from '../types';
 import { getErrorMessage, isApiError } from '../types';
@@ -9,9 +9,11 @@ import {
   clearAuthStorage,
   readAuthToken,
   readCachedUser,
+  readDemoMode,
   writeCachedUser,
-  writeDemoToken,
+  writeDemoMode,
 } from '../utils/authStorage';
+import { DEMO_USER } from '../data/demoData';
 
 const IDLE_RESET_DELAY_MS = 8000;
 
@@ -23,8 +25,10 @@ interface AuthContextValue {
   googleSigningIn: boolean;
   googleAuthError: string | null;
   isAuthenticated: boolean;
+  demoMode: boolean;
   loginWithGoogle: (signal?: AbortSignal) => Promise<void>;
   loginWithDemo: () => Promise<void>;
+  exitDemo: () => void;
   logout: () => Promise<void>;
   refreshUser: () => Promise<void>;
   disconnectGoogle: () => Promise<void>;
@@ -50,6 +54,7 @@ function isDemoPath(pathname: string): boolean {
 }
 
 function shouldVerifyOnInitialLoad(cachedUser: User | null, pathname: string): boolean {
+  if (readDemoMode()) return false;
   if (cachedUser) return true;
   if (isProtectedPath(pathname)) return true;
   if (isDemoPath(pathname) && Boolean(readAuthToken())) return true;
@@ -61,6 +66,9 @@ export const AuthProvider = ({ children }: PropsWithChildren) => {
   const location = useLocation();
 
   const [initialState] = useState(() => {
+    if (readDemoMode()) {
+      return { cachedUser: DEMO_USER, needsVerify: false };
+    }
     const cachedUser = readCachedUser();
     const needsVerify = shouldVerifyOnInitialLoad(cachedUser, location.pathname);
     return { cachedUser, needsVerify };
@@ -73,6 +81,7 @@ export const AuthProvider = ({ children }: PropsWithChildren) => {
   const [googleAuthError, setGoogleAuthError] = useState<string | null>(null);
   const [loggingOut, setLoggingOut] = useState(false);
   const [logoutError, setLogoutError] = useState<string | null>(null);
+  const [demoMode, setDemoMode] = useState<boolean>(readDemoMode());
 
   const mountedRef = useRef(true);
   const verifyInFlightRef = useRef<Promise<void> | null>(null);
@@ -134,6 +143,18 @@ export const AuthProvider = ({ children }: PropsWithChildren) => {
 
     const run = async () => {
       if (mountedRef.current) setAuthError(null);
+      if (demoMode) {
+        if (mountedRef.current) {
+          setUser(DEMO_USER);
+        }
+        if (isInitialVerify) {
+          verifyInFlightRef.current = null;
+          if (mountedRef.current) {
+            setVerifying(false);
+          }
+        }
+        return;
+      }
       try {
         const data = await authApi.getMe();
         if (data.user) {
@@ -182,6 +203,9 @@ export const AuthProvider = ({ children }: PropsWithChildren) => {
     if (googleSigningIn) return;
     setGoogleAuthError(null);
     setGoogleSigningIn(true);
+    // Exit demo mode before starting real OAuth flow
+    setDemoMode(false);
+    writeDemoMode(false);
     try {
       const abortController = new AbortController();
       if (signal) {
@@ -216,13 +240,10 @@ export const AuthProvider = ({ children }: PropsWithChildren) => {
   };
 
   const loginWithDemo = async (): Promise<void> => {
-    const token = await authApi.loginWithDemo();
-    writeDemoToken(token);
-    const data = await authApi.getMe();
-    if (data.user) {
-      writeCachedUser(data.user);
-      setUser(data.user);
-    }
+    setDemoMode(true);
+    writeDemoMode(true);
+    writeCachedUser(DEMO_USER);
+    setUser(DEMO_USER);
     setVerifying(false);
     navigate('/demo', { replace: true });
   };
@@ -231,6 +252,8 @@ export const AuthProvider = ({ children }: PropsWithChildren) => {
     const isDemo = Boolean(user?.isDemo);
     setLogoutError(null);
     setLoggingOut(true);
+    setDemoMode(false);
+    writeDemoMode(false);
     const startTime = Date.now();
     let logoutErrorValue: unknown = null;
     try {
@@ -258,6 +281,14 @@ export const AuthProvider = ({ children }: PropsWithChildren) => {
     setUser(updatedUser);
   };
 
+  const exitDemo = (): void => {
+    setDemoMode(false);
+    writeDemoMode(false);
+    clearAuthStorage();
+    setUser(null);
+    navigate('/login', { replace: true });
+  };
+
   const disconnectGoogle = async (): Promise<void> => {
     const data = await userApi.disconnectGoogle();
     writeCachedUser(data.user);
@@ -279,8 +310,10 @@ export const AuthProvider = ({ children }: PropsWithChildren) => {
     logoutError,
     setLogoutError,
     isAuthenticated: Boolean(user),
+    demoMode,
     loginWithGoogle,
     loginWithDemo,
+    exitDemo,
     logout,
     refreshUser,
     disconnectGoogle,

@@ -57,7 +57,7 @@ export const LeadList = () => {
     let active = true;
     setSheetUrl(null);
     setSheetUrlError('');
-    if (!user?.googleConnected || !user.spreadsheetId) return () => { active = false; };
+    if (isDemo || !user?.googleConnected || !user.spreadsheetId) return () => { active = false; };
 
     userApi.getSpreadsheetOpenLink()
       .then(({ url }) => { if (active) setSheetUrl(url); })

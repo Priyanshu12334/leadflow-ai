@@ -4,6 +4,7 @@ import { useAuth } from './AuthContext';
 import type { LeadListItem } from '../types';
 import { getErrorMessage } from '../types';
 import { FollowUpsContext, type FollowUpsContextValue } from './FollowUpsContextValue';
+import { DEMO_LEADS } from '../data/demoData';
 
 interface UserFollowUpCache {
   leads: LeadListItem[];
@@ -11,13 +12,17 @@ interface UserFollowUpCache {
 
 export const FollowUpsProvider = ({ children }: PropsWithChildren) => {
   const { user } = useAuth();
+  const isDemo = Boolean(user?.isDemo);
   const [cache, setCache] = useState<Record<string, UserFollowUpCache>>({});
   const [loadingByUser, setLoadingByUser] = useState<Record<string, boolean>>({});
   const [errorsByUser, setErrorsByUser] = useState<Record<string, string>>({});
   const inFlight = useRef(new Map<string, Promise<LeadListItem[]>>());
 
   const scopeKey = (requestedUserId: string, spreadsheetId: string | null, sheetName: string) => `${requestedUserId}:${spreadsheetId || ''}:${sheetName}`;
-  const loadForUser = useCallback((userId: string, spreadsheetId: string | null, sheetName: string): Promise<LeadListItem[]> => {
+  const loadForUser = useCallback(async (userId: string, spreadsheetId: string | null, sheetName: string): Promise<LeadListItem[]> => {
+    if (isDemo) {
+      return DEMO_LEADS;
+    }
     const key = scopeKey(userId, spreadsheetId, sheetName);
     const existingRequest = inFlight.current.get(key);
     if (existingRequest) return existingRequest;
@@ -39,7 +44,7 @@ export const FollowUpsProvider = ({ children }: PropsWithChildren) => {
       });
     inFlight.current.set(key, request);
     return request;
-  }, []);
+  }, [isDemo]);
 
   const userId = user?.id;
   const key = userId ? scopeKey(userId, user?.spreadsheetId ?? null, user?.sheetName ?? '') : '';
