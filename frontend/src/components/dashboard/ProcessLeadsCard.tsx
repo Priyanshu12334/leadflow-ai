@@ -5,6 +5,9 @@ import { Play, RefreshCw, CheckCircle2, AlertTriangle } from 'lucide-react';
 import type { LeadProcessingJob, LeadProcessingResult } from '../../types';
 import { getErrorMessage } from '../../types';
 import { formatQuotaResetDate } from '../../utils/quota';
+import { DEMO_LEADS } from '../../data/demoData';
+
+const DEMO_LEAD_COUNT = DEMO_LEADS.length;
 
 const PROCESSING_HELPER_MESSAGES = [
   'Reading your Google Sheet and generating personalized Gmail drafts...',
@@ -143,9 +146,9 @@ export const ProcessLeadsCard = ({ onProcessingComplete }: ProcessLeadsCardProps
       if (user.isDemo) {
         await new Promise<void>((resolve) => { window.setTimeout(resolve, 1000); });
         onProcessingComplete?.({
-          message: '8 demo drafts generated.',
-          processed: 8,
-          created: 8,
+          message: `${DEMO_LEAD_COUNT} demo drafts generated.`,
+          processed: DEMO_LEAD_COUNT,
+          created: DEMO_LEAD_COUNT,
           skipped: 0,
           failed: 0,
         });
@@ -183,7 +186,7 @@ export const ProcessLeadsCard = ({ onProcessingComplete }: ProcessLeadsCardProps
     {
       label: 'Draft quota',
       ok: hasQuota,
-      detail: isDemo ? '20 / 20 drafts remaining' : `${remainingQuota} remaining`,
+      detail: isDemo ? `${remainingQuota} / ${user?.draftLimit || 20} drafts remaining` : `${remainingQuota} remaining`,
       subDetail: isDemo ? 'Drafts are not consumed in demo mode' : null,
     },
   ];

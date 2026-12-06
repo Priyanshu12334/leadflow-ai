@@ -18,6 +18,7 @@ const normalNavigation = [
 const demoNavigation = [
   { to: '/demo', label: 'Dashboard', icon: LayoutDashboard, end: true },
   { to: '/demo/leads', label: 'Leads', icon: Users, end: true },
+  { to: '/demo/contact', label: 'Contact', icon: Mail, end: true },
   { to: '/demo/settings', label: 'Settings', icon: Settings, end: true },
 ];
 

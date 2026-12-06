@@ -140,4 +140,21 @@ export const DEMO_LEADS: LeadListItem[] = [
       { column: 'Message', value: 'Limited budget, needs simple setup.' },
     ],
   },
+  {
+    rowNumber: 9,
+    name: 'Hiroshi Tanaka',
+    email: 'hiroshi.t@sakura.io',
+    company: 'Sakura Systems',
+    context: 'Expanding into APAC markets. Needs multilingual follow-up sequences.',
+    website: 'https://sakura.example.io',
+    linkedin: 'https://linkedin.com/in/hiroshitanaka',
+    fields: [
+      { column: 'Name', value: 'Hiroshi Tanaka' },
+      { column: 'Email', value: 'hiroshi.t@sakura.io' },
+      { column: 'Company', value: 'Sakura Systems' },
+      { column: 'Requirement', value: 'Expanding into APAC markets.' },
+      { column: 'Budget', value: '$6,000/month' },
+      { column: 'Message', value: 'Needs multilingual follow-up sequences.' },
+    ],
+  },
 ];

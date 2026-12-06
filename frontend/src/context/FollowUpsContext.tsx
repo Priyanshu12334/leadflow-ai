@@ -20,10 +20,11 @@ export const FollowUpsProvider = ({ children }: PropsWithChildren) => {
 
   const scopeKey = (requestedUserId: string, spreadsheetId: string | null, sheetName: string) => `${requestedUserId}:${spreadsheetId || ''}:${sheetName}`;
   const loadForUser = useCallback(async (userId: string, spreadsheetId: string | null, sheetName: string): Promise<LeadListItem[]> => {
+    const key = scopeKey(userId, spreadsheetId, sheetName);
     if (isDemo) {
+      setCache((current) => ({ ...current, [key]: { leads: DEMO_LEADS } }));
       return DEMO_LEADS;
     }
-    const key = scopeKey(userId, spreadsheetId, sheetName);
     const existingRequest = inFlight.current.get(key);
     if (existingRequest) return existingRequest;
 

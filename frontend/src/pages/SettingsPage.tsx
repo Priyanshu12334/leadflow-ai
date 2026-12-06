@@ -90,18 +90,20 @@ export const SettingsPage = () => {
           )}
         </section>
 
-        <section aria-label="Account actions" className="mt-4 flex flex-col gap-3 rounded-lg border border-[#2a2d3a] bg-[#1a1d27] p-5 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-3">
-            <div>
-              <p className="text-sm font-medium text-slate-200">Account session</p>
-              <p className="text-xs text-slate-500">Sign out of LeadFlow on this device.</p>
+        {!user?.isDemo && (
+          <section aria-label="Account actions" className="mt-4 flex flex-col gap-3 rounded-lg border border-[#2a2d3a] bg-[#1a1d27] p-5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-center gap-3">
+              <div>
+                <p className="text-sm font-medium text-slate-200">Account session</p>
+                <p className="text-xs text-slate-500">Sign out of LeadFlow on this device.</p>
+              </div>
             </div>
-          </div>
-          <button type="button" onClick={() => setConfirmLogout(true)} className="inline-flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-md border-0 bg-red-500 px-4 text-sm font-medium text-white transition-colors hover:bg-red-600">
-            <LogOut className="h-4 w-4" />
-            Log out
-          </button>
-        </section>
+            <button type="button" onClick={() => setConfirmLogout(true)} className="inline-flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-md border-0 bg-red-500 px-4 text-sm font-medium text-white transition-colors hover:bg-red-600">
+              <LogOut className="h-4 w-4" />
+              Log out
+            </button>
+          </section>
+        )}
 
         {confirmLogout && createPortal(
           <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4" onMouseDown={(event) => { if (event.target === event.currentTarget) setConfirmLogout(false); }}>

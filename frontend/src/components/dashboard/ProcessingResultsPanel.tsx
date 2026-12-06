@@ -4,6 +4,9 @@ import { Mail, ExternalLink, ChartNoAxesCombined, AlertTriangle, Info } from 'lu
 import type { LeadProcessingResult } from '../../types';
 import { useAuth } from '../../context/AuthContext';
 import { formatQuotaResetDate } from '../../utils/quota';
+import { DEMO_LEADS } from '../../data/demoData';
+
+const DEMO_LEAD_COUNT = DEMO_LEADS.length;
 
 interface ProcessingResultsPanelProps {
   results: LeadProcessingResult;
@@ -53,8 +56,8 @@ export const ProcessingResultsPanel = ({ results }: ProcessingResultsPanelProps)
   const resetDate = formatQuotaResetDate(results.usagePeriodResetAt || user?.usagePeriodResetAt) || 'your next 30-day reset date';
 
   const stats = [
-    { label: 'Leads Checked', value: isDemo ? 8 : processed, color: 'text-slate-300', bg: 'bg-[#0f1117]', border: 'border-[#2a2d3a]' },
-    { label: isDemo ? 'Drafts Generated' : 'Drafts Created', value: isDemo ? 8 : created, color: 'text-slate-300', bg: 'bg-[#0f1117]', border: 'border-[#2a2d3a]', primary: true },
+    { label: 'Leads Checked', value: isDemo ? DEMO_LEAD_COUNT : processed, color: 'text-slate-300', bg: 'bg-[#0f1117]', border: 'border-[#2a2d3a]' },
+    { label: isDemo ? 'Drafts Generated' : 'Drafts Created', value: isDemo ? DEMO_LEAD_COUNT : created, color: 'text-slate-300', bg: 'bg-[#0f1117]', border: 'border-[#2a2d3a]', primary: true },
     { label: 'Already Processed', value: isDemo ? 0 : skipped, color: 'text-slate-300', bg: 'bg-[#0f1117]', border: 'border-[#2a2d3a]' },
     failed > 0
       ? { label: 'Failed', value: isDemo ? 0 : failed, color: 'text-red-400', bg: 'bg-red-500/8', border: 'border-red-500/20' }
@@ -176,7 +179,7 @@ export const ProcessingResultsPanel = ({ results }: ProcessingResultsPanelProps)
         <div className="space-y-0.5 leading-relaxed">
           {isDemo ? (
             <>
-              <p>8 demo drafts generated.</p>
+              <p>{DEMO_LEAD_COUNT} demo drafts generated.</p>
               <p>0 leads processed.</p>
             </>
           ) : (

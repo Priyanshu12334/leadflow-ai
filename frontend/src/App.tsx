@@ -83,7 +83,7 @@ function LandingLayout({ children, theme, onToggleTheme }: ThemeLayoutProps) {
 
 function DashboardLayout({ children, theme, onToggleTheme }: PropsWithChildren<{ theme: Theme; onToggleTheme: () => void }>) {
   const [mobileOpen, setMobileOpen] = useState(false);
-  const { user, logout } = useAuth();
+  const { user, exitDemo } = useAuth();
 
   useEffect(() => {
     if (!mobileOpen) return;
@@ -116,7 +116,7 @@ function DashboardLayout({ children, theme, onToggleTheme }: PropsWithChildren<{
         </header>
         {user?.isDemo && (
           <div className="flex justify-end border-b border-indigo-400/20 bg-indigo-500/5 px-4 py-2 sm:px-6">
-            <button type="button" onClick={() => { void logout(); }} className="inline-flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-md border-0 bg-red-500 px-4 text-sm font-medium text-white transition-colors hover:bg-red-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400">
+            <button type="button" onClick={() => { void exitDemo(); }} className="inline-flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-md border-0 bg-red-500 px-4 text-sm font-medium text-white transition-colors hover:bg-red-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400">
               <LogOut className="h-4 w-4" />
               Logout from demo
             </button>
@@ -230,6 +230,17 @@ export default function App() {
               <DemoRoute>
                 <DashboardLayout theme={theme} onToggleTheme={toggleTheme}>
                   <SettingsPage />
+                </DashboardLayout>
+              </DemoRoute>
+            }
+          />
+
+          <Route
+            path="/demo/contact"
+            element={
+              <DemoRoute>
+                <DashboardLayout theme={theme} onToggleTheme={toggleTheme}>
+                  <ContactPage />
                 </DashboardLayout>
               </DemoRoute>
             }
