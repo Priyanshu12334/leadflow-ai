@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { Analytics } from '@vercel/analytics/react';
 import { BrowserRouter, Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { LogOut, Menu, Moon, Sun } from 'lucide-react';
 import { AuthProvider, useAuth } from './context/AuthContext';
@@ -155,6 +156,7 @@ export default function App() {
 
   return (
     <BrowserRouter>
+      <Analytics />
       <RouteScrollManager />
       <AuthProvider>
         <DemoHistoryGuard />
