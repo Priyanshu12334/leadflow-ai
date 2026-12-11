@@ -1,5 +1,3 @@
-
-
 # LeadFlow – AI-Powered Lead Follow-Up Platform
 
 LeadFlow is an AI-powered lead follow-up tool that transforms Google Sheets data into personalized Gmail drafts using Google's Gemini AI. It analyzes lead information to generate relevant email subjects and messages, then saves them directly to Gmail Drafts for review and sending.
@@ -11,6 +9,7 @@ Each draft stays in Gmail for human review. LeadFlow does not send emails automa
 ## 🎥 Product Walkthrough
 https://github.com/user-attachments/assets/8f87f962-4f4a-44b4-9665-41688d23536f
 
+## Landing Page
   ![Landing](./screenshots/landing.png)
 
 
