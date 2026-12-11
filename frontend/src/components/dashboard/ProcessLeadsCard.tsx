@@ -181,7 +181,7 @@ export const ProcessLeadsCard = ({ onProcessingComplete }: ProcessLeadsCardProps
     {
       label: 'Spreadsheet ID',
       ok: isDemo || isSheetConfigured,
-      detail: isDemo ? 'Not required in demo' : isSheetConfigured ? 'Configured' : 'Set ID below',
+      detail: isDemo ? 'Not required in demo' : isSheetConfigured ? 'Configured' : 'Set ID above',
     },
     {
       label: 'Draft quota',

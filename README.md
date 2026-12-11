@@ -9,23 +9,21 @@ Each draft stays in Gmail for human review. LeadFlow does not send emails automa
   ![Landing](./screenshots/landing.png)
 
 
-## Google Sign-In Note
+## Google OAuth Access Note
 
-Connecting your own Google account shows a "Google hasn't verified this app" warning because verification is pending.
+> **Instant Preview:** Click **Try Demo** on the landing page to explore the full workspace immediately with pre-loaded sample leads—no Google sign-in required.
 
-To continue with Google OAuth:
+LeadFlow uses restricted Gmail (`gmail.compose`) and Google Sheets scopes to generate drafts directly in your account. While Google's OAuth app review is in progress, signing in with a personal Google account displays Google's standard unverified-app prompt.
 
-1. Click **Advanced**
+To continue with Google Sign-In:
 
-   ![Step 1](./screenshots/leadflow-google-step1.png)
+1. Click **Go to leadflow-backend-tp7y.onrender.com (unsafe)** inside the red prompt box.
 
-2. Click **Go to leadflow-backend-...onrender.com (unsafe)**
+![Google OAuth Warning Step](./screenshots/google-oauth-warning.png)
 
-   ![Step 2](./screenshots/leadflow-google-step2.png)
+2. Click **Continue** on the permissions screen to authorize access.
 
-3. Click **Continue** to grant access
-
-Note: This is Google's unverified-app warning, not a browser security certificate warning.
+*All OAuth tokens are encrypted at rest and used strictly to read your selected spreadsheet and create Gmail drafts on your behalf.*
 
 ## Features
 
